@@ -118,7 +118,7 @@ def main():
     raw = b"".join(build_group(group)
                    for groups in PARTITIONS for group in groups)
     packed = base64.b64encode(zlib.compress(raw, 9)).decode("ascii")
-    lines = [packed[i:i + 100] for i in range(0, len(packed), 100)]
+    lines = [packed[i:i + 4000] for i in range(0, len(packed), 4000)]
     with open("tables.txt", "w", encoding="ascii") as fh:
         fh.write("\n".join(lines) + "\n")
     print(f"tables.txt: {len(packed) + len(lines)} bytes "
