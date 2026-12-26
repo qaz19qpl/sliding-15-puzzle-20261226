@@ -126,6 +126,8 @@ def solve(board, tables):
     top_g[h] = 0
     best = {state: 0}  # board -> fewest moves it has been reached in
     best_get = best.get
+    neighbors = NEIGHBORS
+    tile_info = TILE
     f = h
     while f < 160:
         stacks = buckets[f]
@@ -141,12 +143,12 @@ def solve(board, tables):
                     return g
                 ng = g + 1
                 bshift = 4 * blank
-                for cell in NEIGHBORS[blank]:
+                for cell in neighbors[blank]:
                     tile = (state >> (4 * cell)) & 15
                     nstate = state ^ (tile << (4 * cell)) ^ (tile << bshift)
                     if best_get(nstate, 99) <= ng:
                         continue
-                    ga, sa, gb, sb, gc, sc, md = TILE[tile]
+                    ga, sa, gb, sb, gc, sc, md = tile_info[tile]
                     da = (blank - cell) << sa
                     if ga == 0:
                         na0, na1, na2 = a0 + da, a1, a2
@@ -210,7 +212,10 @@ def main():
     tables = load_tables()
     answers = []
     for i in range(0, len(numbers), 16):
-        answers.append(str(solve(numbers[i:i + 16], tables)))
+        board = numbers[i:i + 16]
+        if sorted(board) != list(range(16)):
+            raise ValueError(f"board {i // 16} is not a permutation of 0..15")
+        answers.append(str(solve(board, tables)))
     os.makedirs(out_dir, exist_ok=True)
     out_name = name[:-3] + ".out"
     with open(os.path.join(out_dir, out_name), "w", encoding="utf-8") as fh:
